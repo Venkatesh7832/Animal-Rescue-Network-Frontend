@@ -68,7 +68,13 @@ export default function Navbar() {
         </div>
 
         {/* Mobile hamburger */}
-        <button style={styles.hamburger} onClick={() => setOpen(!open)}>
+        <button
+          className="mobile-nav-toggle"
+          style={styles.hamburger}
+          onClick={() => setOpen(!open)}
+          aria-label={open ? "Close navigation menu" : "Open navigation menu" }
+        >
+        
           {open ? <FiX size={22} /> : <FiMenu size={22} />}
         </button>
       </div>
@@ -163,7 +169,6 @@ const styles = {
   hamburger: {
     display: 'none', background: 'none', border: 'none', cursor: 'pointer',
     color: '#3D2B1F', padding: 4,
-    '@media (max-width: 768px)': { display: 'flex' },
   },
   mobileMenu: {
     display: 'flex', flexDirection: 'column',

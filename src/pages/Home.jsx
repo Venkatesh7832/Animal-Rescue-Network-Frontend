@@ -3,11 +3,18 @@ import { Link } from 'react-router-dom'
 import { rescueService } from '../services/rescueService'
 import RescueCard from '../components/RescueCard'
 import { FiArrowRight, FiHeart, FiUsers, FiMapPin } from 'react-icons/fi'
+import API from '../services/api'
 
 export default function Home() {
     const [posts, setPosts] = useState([])
     const [loading, setLoading] = useState(true)
     const [loadError, setLoadError] = useState('')
+
+    const [stats, setStats] = useState({
+        rescuesPosted: 0,
+        activeVolunteers: 0,
+        animalsSaved: 0,
+      })
 
     useEffect(() => {
       const loadRescues = async () => {
@@ -46,6 +53,24 @@ export default function Home() {
       loadRescues()
     }, [])
 
+    useEffect(() => {
+      const loadStats = async () => {
+        try {
+          const response = await API.get('/dashboard/stats')
+
+          setStats({
+            rescuesPosted: response.data.rescuesPosted ?? 0,
+            activeVolunteers: response.data.activeVolunteers ?? 0,
+            animalsSaved: response.data.animalsSaved ?? 0,
+          })
+        } catch (error) {
+          console.error('Failed to load dashboard statistics:', error)
+        }
+      }
+
+      loadStats()
+    }, [])
+
   return (
     <div>
       {/* Hero */}
@@ -79,11 +104,27 @@ export default function Home() {
 
       {/* Stats */}
       <section style={styles.stats}>
-        {STATS.map(s => (
-          <div key={s.label} style={styles.statItem}>
-            <span style={styles.statIcon}>{s.icon}</span>
-            <strong style={styles.statNum}>{s.num}</strong>
-            <span style={styles.statLabel}>{s.label}</span>
+        {[
+          {
+            icon: <FiMapPin color="#4A6741" size={20} />,
+            num: stats.rescuesPosted.toLocaleString('en-IN'),
+            label: 'Rescues Posted',
+          },
+          {
+            icon: <FiUsers color="#D4821A" size={20} />,
+            num: stats.activeVolunteers.toLocaleString('en-IN'),
+            label: 'Registered Volunteers',
+          },
+          {
+            icon: <FiHeart color="#B84A2A" size={20} />,
+            num: stats.animalsSaved.toLocaleString('en-IN'),
+            label: 'Animals Saved',
+          },
+        ].map((stat) => (
+          <div key={stat.label} style={styles.statItem}>
+            <span style={styles.statIcon}>{stat.icon}</span>
+            <strong style={styles.statNum}>{stat.num}</strong>
+            <span style={styles.statLabel}>{stat.label}</span>
           </div>
         ))}
       </section>
@@ -167,11 +208,6 @@ export default function Home() {
   )
 }
 
-const STATS = [
-  { icon: <FiMapPin color="#4A6741" size={20} />, num: '1,240+', label: 'Rescues Posted' },
-  { icon: <FiUsers color="#D4821A" size={20} />, num: '380+',   label: 'Active Volunteers' },
-  { icon: <FiHeart color="#B84A2A" size={20} />, num: '920+',   label: 'Animals Saved' },
-]
 
 const HOW = [
   { emoji: '📸', title: 'Report',    desc: 'Spot an animal in distress? Post a rescue with location & photos.' },

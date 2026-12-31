@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { rescueService } from '../services/rescueService'
 import { useAuth } from '../hooks/useAuth'
 import toast from 'react-hot-toast'
-import { FiCheckCircle, FiXCircle, FiMapPin, FiClock } from 'react-icons/fi'
+import { FiXCircle, FiMapPin, FiClock } from 'react-icons/fi'
 
 const CLAIM_STATUS_STYLE = {
   PENDING:   { bg: '#FFF3CD', color: '#856404' },
@@ -27,13 +27,6 @@ export default function VolunteerDashboard() {
       .finally(() => setLoading(false))
   }, [isLoggedIn])
 
-  const handleComplete = async (claimId) => {
-    try {
-      await rescueService.updateClaimStatus(claimId, 'COMPLETED')
-      setMyClaims(c => c.map(cl => cl.id === claimId ? { ...cl, status: 'COMPLETED' } : cl))
-      toast.success('Marked as completed! 🎉')
-    } catch { toast.error('Failed to update.') }
-  }
 
   const handleCancel = async (claimId) => {
     if (!window.confirm('Cancel this claim?')) return
@@ -79,7 +72,7 @@ export default function VolunteerDashboard() {
       <div style={styles.statsRow}>
         {[
           { label: 'My Posts',      val: myPosts.length,                          color: '#4A6741' },
-          { label: 'Active Claims', val: myClaims.filter(c => c.status === 'PENDING').length, color: '#D4821A' },
+          { label: 'Active Claims', val: myClaims.filter(c => ['PENDING', 'ACCEPTED'].includes(c.status)).length, color: '#D4821A'},
           { label: 'Completed',     val: myClaims.filter(c => c.status === 'COMPLETED').length, color: '#1A4F8A' },
         ].map(s => (
           <div key={s.label} style={styles.statCard}>
@@ -118,9 +111,9 @@ export default function VolunteerDashboard() {
                     <span style={{ ...styles.statusPill, background: s.bg, color: s.color }}>
                       {claim.status}
                     </span>
-                    <Link to={`/rescues/${claim.rescuePost?.id}`} style={styles.claimTitle}>
-                      {claim.rescuePost?.title || 'Rescue Post'}
-                    </Link>
+                      <Link to={`/rescues/${claim.rescuePostId}`} style={styles.claimTitle}> 
+                        {claim.rescuePostTitle || 'Rescue Post'}
+                      </Link>
                     <div style={styles.claimMeta}>
                       {claim.rescuePost?.location && (
                         <span style={styles.metaItem}><FiMapPin size={12} /> {claim.rescuePost.location}</span>
@@ -131,13 +124,14 @@ export default function VolunteerDashboard() {
                     </div>
                     {claim.notes && <p style={styles.notes}>{claim.notes}</p>}
                   </div>
-                  {claim.status === 'PENDING' && (
+
+                  {['PENDING', 'ACCEPTED'].includes(claim.status) && (
                     <div style={styles.claimActions}>
-                      <button className="btn btn-primary" onClick={() => handleComplete(claim.id)}>
-                        <FiCheckCircle size={14} /> Complete
-                      </button>
-                      <button className="btn btn-secondary" onClick={() => handleCancel(claim.id)}>
-                        <FiXCircle size={14} /> Cancel
+                      <button
+                        className="btn btn-secondary"
+                        onClick={() => handleCancel(claim.id)}
+                      >
+                        <FiXCircle size={14} /> Cancel Claim
                       </button>
                     </div>
                   )}

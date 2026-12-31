@@ -46,9 +46,8 @@ export const rescueService = {
   async uploadImage(file) {
     const form = new FormData()
     form.append('file', file)
-    const res = await API.post('/upload', form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
+    
+    const res = await API.post('/uploads/image', form)
     return res.data
   },
 

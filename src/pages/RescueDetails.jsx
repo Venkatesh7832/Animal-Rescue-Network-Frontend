@@ -5,6 +5,8 @@ import { donationService } from '../services/donationService'
 import { useAuth } from '../hooks/useAuth'
 import toast from 'react-hot-toast'
 import { FiMapPin, FiPhone, FiUser, FiClock, FiArrowLeft, FiHeart } from 'react-icons/fi'
+import { resolveImageUrl } from '../utils/imageUrl'
+
 
 const STATUS_MAP = {
   OPEN:        { label: 'Open',        bg: '#D4EDDA', color: '#2D6A4F' },
@@ -49,7 +51,12 @@ export default function RescueDetails() {
       const updated = await rescueService.getClaimsForPost(id)
       setClaims(updated)
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Could not claim rescue.')
+      toast.error(
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        err.message ||
+        'Could not claim rescue.'
+      )
     } finally {
       setClaiming(false)
     }
@@ -62,7 +69,12 @@ export default function RescueDetails() {
       toast.success('Post deleted.')
       navigate('/')
     } catch {
-      toast.error('Could not delete post.')
+      toast.error(
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        err.message ||
+        'Could not delete post.'
+      )
     }
   }
 
@@ -82,7 +94,10 @@ export default function RescueDetails() {
         <div>
           {/* Image */}
           {post.imageUrl ? (
-            <img src={post.imageUrl} alt={post.title} style={styles.mainImg} />
+            <img
+              src={resolveImageUrl(post.imageUrl)}
+              alt={post.title} style={styles.mainImg}
+            />
           ) : (
             <div style={styles.placeholder}>
               <span style={{ fontSize: 80 }}>🐾</span>
@@ -134,8 +149,9 @@ export default function RescueDetails() {
 
             {isOwner && (
               <div style={styles.ownerActions}>
-                <Link to={`/rescues/${id}/edit`} className="btn btn-secondary">Edit</Link>
-                <button onClick={handleDelete} className="btn btn-danger">Delete</button>
+                <button onClick={handleDelete} className="btn btn-danger">
+                  Delete
+                </button>
               </div>
             )}
           </div>
@@ -145,7 +161,7 @@ export default function RescueDetails() {
         <div style={styles.sidebar}>
           {/* Donation total */}
           <div style={styles.sideCard}>
-            <h3 style={styles.sideTitle}><FiHeart size={15} /> Donations Raised</h3>
+            View Demo Donation
             <p style={styles.donationTotal}>₹{Number(total || 0).toLocaleString('en-IN')}</p>
             <Link to={`/donate?rescueId=${id}`} className="btn btn-amber" style={{ width: '100%', justifyContent: 'center' }}>
               Donate to this Rescue
@@ -153,7 +169,7 @@ export default function RescueDetails() {
           </div>
 
           {/* Claim */}
-          {isLoggedIn && post.status === 'OPEN' && !alreadyClaimed && (
+          {isLoggedIn && ['OPEN', 'IN_PROGRESS'].includes(post.status) && !alreadyClaimed && (
             <div style={styles.sideCard}>
               <h3 style={styles.sideTitle}>Volunteer to Rescue</h3>
               <textarea

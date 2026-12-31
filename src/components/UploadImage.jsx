@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { FiUploadCloud, FiX, FiImage } from 'react-icons/fi'
 
 export default function UploadImage({ value, onChange }) {
@@ -6,12 +6,25 @@ export default function UploadImage({ value, onChange }) {
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef()
 
+  useEffect(() => {
+    setPreview(value || null)
+  }, [value])
+
   const handleFile = (file) => {
     if (!file) return
-    if (!file.type.startsWith('image/')) {
-      alert('Please select a valid image file.')
+    
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/gif',
+      'image/webp',
+    ]
+
+    if (!allowedTypes.includes(file.type)) {
+      alert('Please select a JPEG, PNG, GIF, or WEBP image.')
       return
     }
+
     if (file.size > 5 * 1024 * 1024) {
       alert('Image must be under 5 MB.')
       return

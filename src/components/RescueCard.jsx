@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { FiMapPin, FiClock, FiUser } from 'react-icons/fi'
+import { resolveImageUrl } from '../utils/imageUrl'
 
 const STATUS_MAP = {
   OPEN:        { label: 'Open',        cls: 'badge-open' },
@@ -34,7 +35,7 @@ function timeAgo(dateStr) {
 export default function RescueCard({ post }) {
   const status  = STATUS_MAP[post.status] || STATUS_MAP.OPEN
   const emoji   = getAnimalEmoji(post.animalType)
-  const imgSrc  = post.imageUrl || null
+  const imgSrc = resolveImageUrl(post.imageUrl)
 
   return (
     <Link to={`/rescues/${post.id}`} style={{ textDecoration: 'none' }}>

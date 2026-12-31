@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import toast from 'react-hot-toast'
 import { FiUserPlus, FiEye, FiEyeOff } from 'react-icons/fi'
@@ -15,7 +15,9 @@ export default function Register() {
   const [showPwd, setShowPwd] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  if (isLoggedIn) { navigate('/'); return null }
+  if (isLoggedIn) {
+    return <Navigate to="/" replace />
+  }
 
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }))
 
@@ -25,10 +27,12 @@ export default function Register() {
       toast.error('Passwords do not match.')
       return
     }
-    if (form.password.length < 6) {
-      toast.error('Password must be at least 6 characters.')
+
+    if (form.password.length < 8 || form.password.length > 72) {
+      toast.error('Password must be between 8 and 72 characters.')
       return
     }
+    
     setLoading(true)
     try {
       await register({
@@ -41,7 +45,11 @@ export default function Register() {
       toast.success('Account created! Welcome to RescuePaws 🐾')
       navigate('/')
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Registration failed.')
+        toast.error(
+          err.response?.data?.message ||
+          err.response?.data?.error ||
+          'Registration failed.'
+        )
     } finally {
       setLoading(false)
     }
@@ -49,19 +57,6 @@ export default function Register() {
 
   return (
     <div style={styles.page}>
-      {/* Decorative side */}
-      <div style={styles.art}>
-        <div style={styles.artInner}>
-          <span style={{ fontSize: 72, filter: 'drop-shadow(0 8px 24px rgba(0,0,0,0.3))' }}>🐈</span>
-          <h2 style={styles.artTitle}>Join the<br />rescue network.</h2>
-          <p style={styles.artSub}>Report strays, volunteer for rescues, and change lives — one animal at a time.</p>
-          <div style={styles.artStats}>
-            {['380+ Volunteers', '920+ Rescues', '1,240+ Posts'].map(s => (
-              <span key={s} style={styles.artStat}>{s}</span>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* Form */}
       <div style={styles.card}>
@@ -101,7 +96,7 @@ export default function Register() {
                   type={showPwd ? 'text' : 'password'}
                   value={form.password}
                   onChange={set('password')}
-                  placeholder="Min. 6 characters"
+                  placeholder="Min. 8–72 characters"
                   required
                   style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', fontSize: 14, fontFamily: 'inherit', padding: '11px 14px' }}
                 />
@@ -172,11 +167,7 @@ const styles = {
     lineHeight: 1.2, marginTop: 24, marginBottom: 16,
   },
   artSub:   { fontSize: 14, color: '#C8AD8A', lineHeight: 1.7, marginBottom: 24 },
-  artStats: { display: 'flex', flexDirection: 'column', gap: 8 },
-  artStat:  {
-    background: 'rgba(255,255,255,0.1)', color: '#C8DCBF',
-    padding: '8px 20px', borderRadius: 20, fontSize: 13, fontWeight: 600,
-  },
+
   card: {
     flex: '0 0 520px',
     padding: '48px 44px',

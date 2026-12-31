@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import toast from 'react-hot-toast'
 import { FiLogIn, FiEye, FiEyeOff } from 'react-icons/fi'
@@ -14,7 +14,9 @@ export default function Login() {
   const [showPwd, setShowPwd] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  if (isLoggedIn) { navigate('/'); return null }
+  if (isLoggedIn) {
+      return <Navigate to="/" replace />
+  }
 
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }))
 
@@ -26,7 +28,11 @@ export default function Login() {
       toast.success('Welcome back!')
       navigate(from, { replace: true })
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Invalid username or password.')
+      toast.error(
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Invalid username or password.'
+      )
     } finally {
       setLoading(false)
     }

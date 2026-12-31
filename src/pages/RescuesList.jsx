@@ -24,7 +24,19 @@ export default function RescuesList() {
         setTotalPages(data.totalPages || 0)
         setPage(p)
       })
-      .catch(() => {})
+      .catch((error) => {
+        console.error('Failed to load rescues:', error)
+
+        toast.error(
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          'Unable to load rescue posts. Please try again.'
+        )
+
+        setPosts([])
+        setTotalPages(0)
+      })
+      
       .finally(() => setLoading(false))
   }
 

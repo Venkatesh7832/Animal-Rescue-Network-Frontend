@@ -52,7 +52,12 @@ export default function DonationPage() {
       toast.success('Thank you for your donation! 🐾')
       setDone(true)
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Donation failed. Please try again.')
+      toast.error(
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        err.message ||
+        'Demo donation failed. Please try again.'
+      )
     } finally {
       setSubmitting(false)
     }
@@ -64,10 +69,15 @@ export default function DonationPage() {
         <div style={styles.successIcon}>
           <FiCheckCircle size={52} color="#2D6A4F" />
         </div>
-        <h1 style={styles.successTitle}>Donation Received!</h1>
+        <h1 style={styles.successTitle}>Demo Donation Recorded!</h1>
         <p style={styles.successSub}>
-          Your generous contribution of <strong>₹{Number(selectedAmount).toLocaleString('en-IN')}</strong> will
-          directly support animal rescue efforts. Thank you! 🐾
+          Your simulated contribution of{' '}
+          <strong>
+            ₹{Number(selectedAmount).toLocaleString('en-IN')}
+          </strong>{' '}
+          has been recorded successfully in the demo system.
+          No actual payment was processed. Thank you for supporting our
+          Animal Rescue Network demonstration! 🐾
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
           <Link to="/"        className="btn btn-secondary">Go Home</Link>
@@ -94,7 +104,7 @@ export default function DonationPage() {
     <div className="container" style={{ paddingTop: 48, paddingBottom: 80, maxWidth: 960 }}>
       <div style={styles.pageHead}>
         <h1 style={styles.title}>Make a Donation</h1>
-        <p style={styles.sub}>100% of donations go towards animal rescue, vet care, and rehabilitation.</p>
+        <p style={styles.sub}>  This is a donation demo. No real money is collected or transferred.</p>
       </div>
 
       <div style={styles.grid}>
@@ -164,7 +174,7 @@ export default function DonationPage() {
             </div>
 
             <button type="submit" className="btn btn-amber btn-lg" disabled={submitting}>
-              <FiHeart /> {submitting ? 'Processing…' : 'Donate Now'}
+              <FiHeart /> {submitting ? 'Recording…' : 'Record Demo Donation'}
             </button>
           </form>
         </div>
@@ -172,10 +182,10 @@ export default function DonationPage() {
         {/* My donation history */}
         <div>
           <div style={styles.historyCard}>
-            <h3 style={styles.historyTitle}>My Donations</h3>
+            <h3 style={styles.historyTitle}>My Demo Donations</h3>
             <div style={styles.totalBadge}>
               <FiDollarSign size={16} />
-              <span>Total: </span>
+              <span> Demo Total: </span>
               <strong style={{ color: '#D4821A' }}>₹{Number(myTotal).toLocaleString('en-IN')}</strong>
             </div>
 
@@ -203,7 +213,10 @@ export default function DonationPage() {
 
           {/* Impact card */}
           <div style={styles.impactCard}>
-            <h3 style={styles.historyTitle}>Your Impact</h3>
+            <h3 style={styles.historyTitle}>Illustrative Impact (Demo)</h3>
+            <p style={{ color: '#FDFAF5', fontSize: 12 }}>
+              These are illustrative estimates, not actual services funded.
+            </p>
             <div style={styles.impactItems}>
               {[
                 { emoji: '🩺', label: 'Vet consultations',  val: Math.floor(myTotal / 300)  },
@@ -247,7 +260,9 @@ const styles = {
     color: '#5C4535', transition: 'all 0.2s', fontFamily: 'inherit',
   },
   presetActive: {
-    background: '#4A6741', color: '#FDFAF5', borderColor: '#4A6741',
+    background: '#4A6741',
+    color: '#FDFAF5',
+    border: '1.5px solid #4A6741',
   },
   inputPrefix: {
     display: 'flex', alignItems: 'center',
