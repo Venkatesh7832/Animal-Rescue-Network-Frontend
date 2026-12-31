@@ -5,15 +5,46 @@ import RescueCard from '../components/RescueCard'
 import { FiArrowRight, FiHeart, FiUsers, FiMapPin } from 'react-icons/fi'
 
 export default function Home() {
-  const [posts,   setPosts]   = useState([])
-  const [loading, setLoading] = useState(true)
+    const [posts, setPosts] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [loadError, setLoadError] = useState('')
 
-  useEffect(() => {
-    rescueService.getAll(0, 6)
-      .then(data => setPosts(data.content || []))
-      .catch(() => {})
-      .finally(() => setLoading(false))
-  }, [])
+    useEffect(() => {
+      const loadRescues = async () => {
+        try {
+          setLoading(true)
+          setLoadError('')
+
+          const data = await rescueService.getAll(0, 6)
+
+          console.log('Rescue API response:', data)
+
+          if (!Array.isArray(data?.content)) {
+            throw new Error('Unexpected rescue API response format')
+          }
+
+          setPosts(data.content)
+        } catch (error) {
+          console.error('Failed to retrieve rescues:', {
+            message: error.message,
+            status: error.response?.status,
+            response: error.response?.data,
+            url: error.config?.url,
+            baseURL: error.config?.baseURL
+          })
+
+          setLoadError(
+            error.response?.data?.message ||
+            error.message ||
+            'Unable to load rescues.'
+          )
+        } finally {
+          setLoading(false)
+        }
+      }
+
+      loadRescues()
+    }, [])
 
   return (
     <div>
@@ -73,6 +104,17 @@ export default function Home() {
           <div className="loading-spinner">
             <div className="spinner" /> Loading rescues…
           </div>
+        ) : loadError ? (
+          <div className="empty-state">
+            <h3>Unable to load rescues</h3>
+            <p>{loadError}</p>
+            <button
+              className="btn btn-primary"
+              onClick={() => window.location.reload()}
+            >
+              Retry
+            </button>
+          </div>
         ) : posts.length === 0 ? (
           <div className="empty-state">
             <span style={{ fontSize: 48 }}>🌿</span>
@@ -81,7 +123,9 @@ export default function Home() {
           </div>
         ) : (
           <div className="rescue-grid">
-            {posts.map(p => <RescueCard key={p.id} post={p} />)}
+            {posts.map(p => (
+              <RescueCard key={p.id} post={p} />
+            ))}
           </div>
         )}
       </section>
